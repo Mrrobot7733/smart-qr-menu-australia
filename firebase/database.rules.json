@@ -1,0 +1,40 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "venues": {
+      "$venueId": {
+        ".read": true,
+        ".write": false,
+        "ping": {
+          ".read": true,
+          ".write": true
+        },
+        "restaurant": {
+          ".write": "newData.hasChildren(['name'])"
+        },
+        "categories": {
+          ".write": true
+        },
+        "items": {
+          ".write": true
+        },
+        "tables": {
+          ".write": true
+        },
+        "orders": {
+          ".write": true,
+          "$orderId": {
+            ".validate": "!newData.exists() || (newData.hasChildren(['id', 'items']) || data.exists())"
+          }
+        },
+        "calls": {
+          ".write": true,
+          "$callId": {
+            ".validate": "!newData.exists() || newData.hasChildren(['id', 'tableNumber'])"
+          }
+        }
+      }
+    }
+  }
+}

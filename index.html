@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en-AU" class="notranslate" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
+  <meta http-equiv="Content-Language" content="en-AU" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart QR Order & Pay - Australia (AUD)</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            },
+            aussie: {
+              gold: '#f59e0b',
+              green: '#059669',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- React 18 -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<!-- QR Code, Confetti & Real-Time Cloud MQTT Sync -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/mqtt@5.3.5/dist/mqtt.min.js"></script>
+
+  <style>
+    :root {
+      --venue-accent: #f59e0b;
+      --venue-accent-soft: rgba(245, 158, 11, 0.14);
+    }
+    html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
+    body { overflow-x: clip; max-width: 100%; }
+    .venue-font-sans { font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+    .venue-font-serif { font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+    .venue-font-serif h1, .venue-font-serif h2, .venue-font-serif h3, .venue-font-serif .brand-heading {
+      font-family: "Playfair Display", Georgia, serif;
+    }
+    .venue-font-bistro { font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif; }
+    .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+    .card-hover:hover { transform: translateY(-1px); }
+    @keyframes shimmerPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.78; }
+    }
+    .shimmer-badge { animation: shimmerPulse 2.4s ease-in-out infinite; }
+    .theme-light .hero-keep-white,
+    .theme-light .hero-keep-white h1,
+    .theme-light .hero-keep-white h2,
+    .theme-light .hero-keep-white h3,
+    .theme-light .hero-keep-white p,
+    .theme-light .hero-keep-white span {
+      color: #ffffff !important;
+    }
+    .theme-light .badge-keep-white,
+    .theme-light .badge-keep-white * {
+      color: #ffffff !important;
+    }
+    .theme-light .mobile-pure-bg {
+      background-color: #ffffff !important;
+      color: #111111 !important;
+    }
+    .theme-light .mobile-muted-bg {
+      background-color: #f4f4f5 !important;
+      color: #18181b !important;
+    }
+    html .theme-light .mobile-cta-dark,
+    .theme-light .mobile-cta-dark {
+      background-color: #111111 !important;
+      color: #ffffff !important;
+      border-color: #111111 !important;
+    }
+    html .theme-light .mobile-cta-dark *,
+    .theme-light .mobile-cta-dark * {
+      color: #ffffff !important;
+    }
+    .safe-bottom {
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 9999px; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* --- Light Theme Engine (Clean Australian Day Cafe Aesthetic) --- */
+    .theme-light {
+      background-color: #f8f6f2 !important;
+      color: #1c1917 !important;
+    }
+    .theme-light header,
+    .theme-light .sticky.top-0,
+    .theme-light nav {
+      background-color: rgba(255, 255, 255, 0.98) !important;
+      border-color: #e7e5e4 !important;
+      color: #1c1917 !important;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05) !important;
+    }
+    .theme-light [class*="bg-[#0e0c0a]"],
+    .theme-light [class*="bg-[#070605]"],
+    .theme-light [class*="bg-[#0c0a09]"],
+    .theme-light [class*="bg-stone-950"]:not(.mobile-cta-dark),
+    .theme-light [class*="bg-slate-950"]:not(.mobile-cta-dark) {
+      background-color: #f8f6f2 !important;
+      color: #1c1917 !important;
+    }
+    .theme-light [class*="bg-[#14110e]"],
+    .theme-light [class*="bg-[#161311]"],
+    .theme-light [class*="bg-[#151210]"],
+    .theme-light [class*="bg-[#14110f]"],
+    .theme-light [class*="bg-[#181411]"],
+    .theme-light [class*="bg-[#181512]"],
+    .theme-light [class*="bg-[#1c1815]"],
+    .theme-light [class*="bg-[#100e0c]"],
+    .theme-light [class*="bg-[#1e1916]"],
+    .theme-light [class*="bg-[#201b17]"],
+    .theme-light [class*="bg-[#241d18]"],
+    .theme-light [class*="bg-[#261e18]"],
+    .theme-light [class*="bg-[#1c1714]"],
+    .theme-light [class*="bg-[#120f0d]"],
+    .theme-light [class*="bg-[#2c1a0e]"],
+    .theme-light [class*="bg-[#20150d]"],
+    .theme-light [class*="bg-[#160f09]"],
+    .theme-light [class*="bg-[#102419]"],
+    .theme-light [class*="bg-[#26180e]"],
+    .theme-light [class*="bg-[#0b1b2b]"],
+    .theme-light [class*="bg-[#102942]"],
+    .theme-light [class*="bg-stone-900"]:not(.mobile-cta-dark),
+    .theme-light [class*="bg-slate-900"]:not(.mobile-cta-dark),
+    .theme-light [class*="bg-slate-950"]:not(.mobile-cta-dark),
+    .theme-light .bg-slate-900:not(.mobile-cta-dark),
+    .theme-light .bg-slate-950:not(.mobile-cta-dark),
+    .theme-light .bg-stone-900:not(.mobile-cta-dark),
+    .theme-light .bg-stone-950:not(.mobile-cta-dark) {
+      background-color: #ffffff !important;
+      color: #1c1917 !important;
+      border-color: #e7e5e4 !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+    }
+    .theme-light .dish-card,
+    .theme-light .group[class*="bg-[#181411]"],
+    .theme-light .group[class*="bg-[#151210]"] {
+      background-color: #ffffff !important;
+      border-color: #e7e5e4 !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+    }
+    .theme-light .dish-card:hover,
+    .theme-light .group[class*="bg-[#181411]"]:hover,
+    .theme-light .group[class*="bg-[#151210]"]:hover {
+      border-color: #f59e0b !important;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.12) !important;
+    }
+    .theme-light .bg-stone-800,
+    .theme-light .bg-slate-800 {
+      background-color: #f3f0ea !important;
+      color: #1c1917 !important;
+      border-color: #e7e5e4 !important;
+    }
+    .theme-light h1, .theme-light h2, .theme-light h3, .theme-light h4, .theme-light h5,
+    .theme-light strong, .theme-light b,
+    .theme-light .text-white,
+    .theme-light .text-stone-100,
+    .theme-light .text-stone-200,
+    .theme-light .text-slate-100,
+    .theme-light .text-slate-200 {
+      color: #1c1917 !important;
+    }
+    .theme-light p,
+    .theme-light .text-stone-300,
+    .theme-light .text-stone-400,
+    .theme-light .text-slate-300,
+    .theme-light .text-slate-400 {
+      color: #44403c !important;
+    }
+    .theme-light .text-stone-500,
+    .theme-light .text-slate-500 {
+      color: #57534e !important;
+    }
+    .theme-light [class*="border-stone-800"],
+    .theme-light [class*="border-stone-700"],
+    .theme-light [class*="border-stone-900"],
+    .theme-light [class*="border-slate-800"],
+    .theme-light [class*="border-slate-700"],
+    .theme-light [class*="border-slate-900"],
+    .theme-light [class*="border-amber-900"] {
+      border-color: #e7e5e4 !important;
+    }
+    .theme-light [class*="from-[#1c1815]"],
+    .theme-light [class*="from-[#2c1a0e]"],
+    .theme-light [class*="from-[#241d18]"],
+    .theme-light [class*="from-[#20150d]"],
+    .theme-light [class*="from-[#160f09]"] {
+      background-image: linear-gradient(to right, #fef3c7, #fff7ed) !important;
+      color: #1c1917 !important;
+      border-color: #fde68a !important;
+    }
+    .theme-light input:not([type="checkbox"]):not([type="radio"]),
+    .theme-light select,
+    .theme-light textarea {
+      background-color: #ffffff !important;
+      color: #1c1917 !important;
+      border-color: #d6d3d1 !important;
+    }
+    .theme-light input::placeholder,
+    .theme-light textarea::placeholder {
+      color: #78716c !important;
+    }
+    .theme-light .bg-black\/60,
+    .theme-light .bg-black\/50,
+    .theme-light .bg-black\/40 {
+      background-color: #f5f3ee !important;
+      color: #1c1917 !important;
+    }
+    .theme-light .text-amber-300,
+    .theme-light .text-amber-400,
+    .theme-light .text-orange-400 {
+      color: #b45309 !important;
+    }
+    .theme-light .bg-amber-950,
+    .theme-light .bg-amber-950\/60,
+    .theme-light .bg-amber-950\/70,
+    .theme-light .bg-amber-950\/80,
+    .theme-light .bg-amber-950\/90 {
+      background-color: #fef3c7 !important;
+      color: #92400e !important;
+      border-color: #fde68a !important;
+    }
+    .theme-light .bg-emerald-950,
+    .theme-light .bg-emerald-950\/80 {
+      background-color: #d1fae5 !important;
+      color: #065f46 !important;
+      border-color: #a7f3d0 !important;
+    }
+    .theme-light .bg-red-950,
+    .theme-light .bg-red-950\/80,
+    .theme-light .bg-rose-950\/80 {
+      background-color: #fee2e2 !important;
+      color: #991b1b !important;
+      border-color: #fecaca !important;
+    }
+    .theme-light .bg-blue-950,
+    .theme-light .bg-blue-950\/80 {
+      background-color: #dbeafe !important;
+      color: #1e40af !important;
+      border-color: #bfdbfe !important;
+    }
+    .theme-light table th {
+      background-color: #f5f3ee !important;
+      color: #1c1917 !important;
+      border-color: #e7e5e4 !important;
+    }
+    .theme-light table td {
+      border-color: #f0eee6 !important;
+      color: #1c1917 !important;
+    }
+    .theme-light table tr:hover {
+      background-color: #fcfbfa !important;
+    }
+    .theme-light .bg-gradient-to-r,
+    .theme-light [class*="from-amber"],
+    .theme-light [class*="from-orange"],
+    .theme-light .bg-amber-500,
+    .theme-light .bg-amber-400 {
+      color: #1c1917 !important;
+    }
+    .theme-light .bg-black\/80,
+    .theme-light .bg-black\/75 {
+      background-color: rgba(0, 0, 0, 0.85) !important;
+    }
+    .theme-light .bg-black\/80 .text-red-400,
+    .theme-light .bg-black\/75 .text-red-400 {
+      color: #f87171 !important;
+    }
+    .theme-light .bg-black\/80 .text-amber-300,
+    .theme-light .bg-black\/75 .text-amber-300 {
+      color: #fcd34d !important;
+    }
+    .theme-light .bg-black\/80 .text-emerald-300,
+    .theme-light .bg-black\/75 .text-emerald-300 {
+      color: #6ee7b7 !important;
+    }
+
+    @media screen {
+      .print-only { display: none !important; }
+    }
+    @media print {
+      @page {
+        margin: 0;
+        size: auto;
+      }
+      html, body {
+        width: 100% !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+
+      /* Standee Table Sign Printing (Exact 1 Page) */
+      #printable-standee, #printable-standee * {
+        visibility: visible !important;
+      }
+      #printable-standee {
+        display: block !important;
+        position: fixed !important;
+        top: 15mm !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        width: 82mm !important;
+        max-width: 82mm !important;
+        margin: 0 auto !important;
+        padding: 5mm !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 2px solid #000000 !important;
+        border-radius: 6mm !important;
+        box-shadow: none !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        box-sizing: border-box !important;
+      }
+      #printable-standee * {
+        color: #000000 !important;
+        background-color: transparent !important;
+        border-color: #000000 !important;
+      }
+      #printable-standee .bg-white {
+        background-color: #ffffff !important;
+      }
+      #printable-standee img {
+        display: block !important;
+        margin: 0 auto !important;
+        width: 44mm !important;
+        height: 44mm !important;
+      }
+
+      /* Thermal Kitchen Docket & Fiscal Receipt (80mm) */
+      #printable-docket, #printable-docket *,
+      #printable-docket-combined, #printable-docket-combined *,
+      #printable-receipt, #printable-receipt *,
+      #printable-tax-invoice, #printable-tax-invoice * {
+        visibility: visible !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #printable-docket,
+      #printable-docket-combined,
+      #printable-receipt,
+      #printable-tax-invoice {
+        display: block !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 76mm !important;
+        max-width: 76mm !important;
+        margin: 0 !important;
+        padding: 2mm 3mm !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+        font-size: 13px !important;
+        line-height: 1.35 !important;
+        font-weight: 600 !important;
+        box-sizing: border-box !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-orange-500 selection:text-white min-h-screen">
+  <div id="root"></div>
+
+  <script src="./assets/app.js?v=4ad3e020"></script>
+</body>
+</html>

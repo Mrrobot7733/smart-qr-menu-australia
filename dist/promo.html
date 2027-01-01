@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartMenu Australia - TV Commercial & 30s Customer Story</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0c0a09;
+      color: #f5f5f4;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Cinematic TV Aspect Ratio */
+    .tv-screen {
+      aspect-ratio: 16 / 9;
+      background: #000;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 30px 90px -20px rgba(0, 0, 0, 0.9), 0 0 50px rgba(245, 158, 11, 0.2);
+    }
+
+    /* Phone Mockup Frame */
+    .phone-frame {
+      box-shadow: 0 20px 50px -10px rgba(0,0,0,0.8), 0 0 30px rgba(245,158,11,0.25);
+      border: 6px solid #292524;
+      border-radius: 36px;
+      overflow: hidden;
+    }
+
+    /* Thermal Docket Slide Animation */
+    @keyframes printSlide {
+      0% { transform: translateY(-100%); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .docket-print {
+      animation: printSlide 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Laser Scanning Animation */
+    @keyframes scanMove {
+      0% { top: 0%; opacity: 0.8; }
+      50% { top: 100%; opacity: 1; }
+      100% { top: 0%; opacity: 0.8; }
+    }
+    .scan-laser {
+      animation: scanMove 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#080706] text-stone-100 overflow-x-hidden selection:bg-amber-500 selection:text-stone-950">
+
+  <!-- Top Header Navigation -->
+  <header class="w-full bg-[#14100e]/95 backdrop-blur-md border-b border-stone-800 sticky top-0 z-50 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center text-stone-950 font-black shadow-lg">
+          <i data-lucide="tv" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-black text-sm sm:text-base text-white tracking-wide flex items-center gap-2">
+            <span>SmartMenu Australia</span>
+            <span class="bg-amber-500/20 text-amber-300 text-[10px] font-black px-2 py-0.5 rounded-full border border-amber-500/40 uppercase">
+              TV Commercial Spot
+            </span>
+          </h1>
+          <p class="text-[11px] text-stone-400">Cinematic 30s Customer Story: Enter, Scan, Pay & Served</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="bg-stone-800 hover:bg-stone-700 text-stone-200 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-stone-700">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Open Live App</span>
+        </a>
+        <button id="btnToggleVoice" class="bg-amber-950 hover:bg-amber-900 border border-amber-500/50 text-amber-300 px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow">
+          <i data-lucide="volume-2" class="w-3.5 h-3.5" id="voiceIcon"></i>
+          <span id="voiceLabel">Voiceover: ON (AU English)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Video Stage -->
+  <main class="max-w-5xl mx-auto w-full px-3 sm:px-4 py-6 flex-1 flex flex-col items-center justify-center space-y-4">
+
+    <!-- Cinema TV Screen Wrapper -->
+    <div class="w-full bg-[#120f0d] border-2 border-amber-500/50 rounded-3xl p-3 sm:p-5 shadow-2xl space-y-4">
+      
+      <!-- Video Screen Header Bar -->
+      <div class="flex flex-wrap justify-between items-center gap-3 border-b border-stone-800/90 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
+          <span class="font-extrabold text-xs text-white uppercase tracking-wider">
+            📺 TV Spot Scene: <span id="sceneTitle" class="text-amber-400">Scene 1 • Liam Walks into the Cafe</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 font-mono text-xs text-amber-300 font-bold bg-black/60 px-3 py-1 rounded-xl border border-stone-800">
+          <span id="timeElapsed">00:00</span> / <span>00:35</span>
+        </div>
+      </div>
+
+      <!-- TV SCREEN CONTAINER (16:9 Cinema Aspect Ratio) -->
+      <div id="videoContainer" class="tv-screen w-full rounded-2xl border border-stone-800 flex items-center justify-center relative select-none">
+
+        <!-- ========================================================================= -->
+        <!-- SCENE 1: Liam Walks In & Takes a Seat at Sunny Table #4 -->
+        <!-- ========================================================================= -->
+        <div id="scene1" class="scene-panel absolute inset-0 w-full h-full flex flex-col justify-between p-6 bg-cover bg-center animate-in fade-in"
+             style="background-image: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.2)), url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=80');">
+          
+          <div class="flex justify-between items-start">
+            <span class="bg-amber-500 text-stone-950 font-black text-xs px-3 py-1 rounded-full uppercase shadow">
+              📍 12:45 PM • Peak Lunch Rush, Melbourne
+            </span>
+            <span class="bg-black/70 backdrop-blur-md text-amber-300 font-mono text-xs px-3 py-1 rounded-xl border border-amber-500/40">
+              ☕ The Beaufort Bistro
+            </span>
+          </div>
+
+          <div class="space-y-2 max-w-lg bg-black/60 backdrop-blur-md p-4 rounded-2xl border border-stone-700/60 shadow-xl">
+            <div class="text-xs text-amber-400 font-bold uppercase tracking-widest">STEP 1: ARRIVAL</div>
+            <h2 class="text-lg sm:text-2xl font-black text-white leading-tight">
+              Liam takes a sunny seat at <span class="text-amber-400">Table #4</span>. No waiting in line.
+            </h2>
+            <p class="text-xs text-stone-300 leading-relaxed">
+              Instead of queuing at the busy counter, he notices the stylish wooden QR standee right on his table.
+            </p>
+          </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SCENE 2: Picks up Smartphone & Scans Table QR Code -->
+        <!-- ========================================================================= -->
+        <div id="scene2" class="scene-panel hidden absolute inset-0 w-full h-full flex items-center justify-center p-4 sm:p-6 bg-cover bg-center animate-in fade-in"
+             style="background-image: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80');">
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center max-w-2xl w-full">
+            <!-- Table Standee with Laser Scanner -->
+            <div class="bg-gradient-to-br from-[#241a14] to-[#120d0a] border-2 border-amber-500/80 p-4 rounded-3xl text-center space-y-2 shadow-2xl">
+              <span class="text-[10px] font-black uppercase text-amber-400 tracking-wider">TABLETOP QR STANDEE</span>
+              <div class="bg-white p-3 rounded-2xl w-32 h-32 mx-auto shadow-inner relative overflow-hidden border-2 border-black flex items-center justify-center">
+                <div class="w-full h-full bg-stone-900 rounded-lg flex flex-col items-center justify-center text-white text-center p-1 font-mono text-[9px]">
+                  <span class="text-xl">📱</span>
+                  <strong class="text-amber-400 text-[10px]">TABLE #4</strong>
+                  <span class="text-[7px] text-stone-300">Scan to Order</span>
+                </div>
+                <!-- Laser Line -->
+                <div class="scan-laser absolute inset-x-0 h-1 bg-amber-400 shadow-[0_0_12px_#f59e0b]"></div>
+              </div>
+              <p class="text-[11px] text-stone-300 font-semibold">Point camera • Zero app download</p>
+            </div>
+
+            <!-- Instant Phone Popup -->
+            <div class="space-y-2 bg-black/75 backdrop-blur-md p-4 rounded-2xl border border-stone-700 text-left">
+              <div class="inline-flex items-center gap-1 bg-emerald-500 text-stone-950 font-black text-[10px] px-2.5 py-0.5 rounded-full uppercase">
+                <span>⚡ Instant Browser Launch (0s)</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-black text-white">
+                Liam points his iPhone camera at the QR code.
+              </h3>
+              <p class="text-xs text-stone-300 leading-relaxed">
+                The live menu opens immediately on Safari. No app downloads, no account setup, no friction.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SCENE 3: Browses Visual Menu & Customises Wagyu Burger -->
+        <!-- ========================================================================= -->
+        <div id="scene3" class="scene-panel hidden absolute inset-0 w-full h-full flex items-center justify-center p-4 bg-cover bg-center animate-in fade-in"
+             style="background-image: linear-gradient(to top, rgba(0,0,0,0.92), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1200&q=80');">
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center max-w-2xl w-full">
+            <!-- Simulated Mobile App Screen -->
+            <div class="phone-frame w-64 h-80 bg-[#120f0d] p-3 text-xs flex flex-col justify-between mx-auto">
+              <div class="bg-[#1c1714] p-2 rounded-xl border border-stone-800 flex justify-between items-center text-[10px]">
+                <span class="font-bold text-white">🍔 Aussie Wagyu Burger</span>
+                <span class="font-mono font-black text-amber-400">$26.00</span>
+              </div>
+
+              <div class="bg-[#1c1815] border border-amber-500/80 p-2 rounded-xl space-y-1 text-[10px]">
+                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80" alt="Burger" class="w-full h-20 rounded-lg object-cover" />
+                <div class="font-bold text-white text-[11px]">Selected: Medium Rare + Extra Aioli</div>
+                <div class="text-emerald-400 font-bold">+ Stone & Wood Pacific Ale ($11.00)</div>
+              </div>
+
+              <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-stone-950 font-black py-1.5 rounded-xl text-[10px] text-center shadow">
+                ✓ Added to Table #4 ($37.00 AUD)
+              </div>
+            </div>
+
+            <!-- Narration Text -->
+            <div class="space-y-2 bg-black/80 backdrop-blur-md p-4 rounded-2xl border border-stone-700 text-left">
+              <div class="text-xs text-amber-400 font-bold uppercase tracking-widest">STEP 2: SMART ORDERING</div>
+              <h3 class="text-base sm:text-lg font-black text-white">
+                Liam customises his meal with mouth-watering photos.
+              </h3>
+              <p class="text-xs text-stone-300 leading-relaxed">
+                Clear allergen labels and smart craft beer pairing recommendations increase the average venue spend by +25%.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SCENE 4: 1-Tap Payment on Smartphone (Apple Pay & PIN) -->
+        <!-- ========================================================================= -->
+        <div id="scene4" class="scene-panel hidden absolute inset-0 w-full h-full flex items-center justify-center p-4 bg-cover bg-center animate-in fade-in"
+             style="background-image: linear-gradient(to top, rgba(0,0,0,0.92), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1200&q=80');">
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center max-w-2xl w-full">
+            <!-- Simulated Checkout Modal -->
+            <div class="phone-frame w-64 h-80 bg-[#120f0d] p-3 text-xs flex flex-col justify-between mx-auto">
+              <div class="text-center pt-1">
+                <span class="text-[9px] font-black text-amber-400 uppercase">FAST & SECURE CHECKOUT</span>
+                <div class="text-lg font-black text-white font-mono mt-0.5">$37.00 AUD</div>
+              </div>
+
+              <!-- Apple Pay Button Animation -->
+              <div class="bg-white text-stone-950 p-2.5 rounded-xl font-black text-center text-xs shadow-lg flex items-center justify-center gap-1.5 ring-2 ring-amber-400">
+                <span class="text-sm"></span> <span>Pay with Face ID</span>
+              </div>
+
+              <!-- 4-Digit PIN Alternative -->
+              <div class="bg-amber-950/80 border border-amber-500/80 p-2 rounded-xl text-center space-y-0.5">
+                <span class="text-[8px] text-amber-300 font-bold uppercase">Or Show 4-Digit PIN at Counter:</span>
+                <div class="text-xl font-black text-amber-300 font-mono tracking-widest">#4829</div>
+              </div>
+
+              <div class="text-[9px] text-emerald-400 font-bold text-center">
+                ✓ Payment Authorized in 1 Second!
+              </div>
+            </div>
+
+            <!-- Narration Text -->
+            <div class="space-y-2 bg-black/80 backdrop-blur-md p-4 rounded-2xl border border-stone-700 text-left">
+              <div class="text-xs text-amber-400 font-bold uppercase tracking-widest">STEP 3: INSTANT PAYMENT</div>
+              <h3 class="text-base sm:text-lg font-black text-white">
+                Liam pays right at the table with Apple Pay.
+              </h3>
+              <p class="text-xs text-stone-300 leading-relaxed">
+                Or he can show his 4-digit PIN at the counter to pay with cash or EFTPOS. No credit card terminals needed.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SCENE 5: Kitchen Thermal Printer Prints Instantly -->
+        <!-- ========================================================================= -->
+        <div id="scene5" class="scene-panel hidden absolute inset-0 w-full h-full flex items-center justify-center p-4 bg-cover bg-center animate-in fade-in"
+             style="background-image: linear-gradient(to top, rgba(0,0,0,0.92), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1200&q=80');">
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center max-w-2xl w-full">
+            <!-- Animated 80mm Kitchen Thermal Docket -->
+            <div class="relative bg-[#1c1815] border-2 border-amber-500 p-3 rounded-2xl shadow-2xl text-center space-y-2">
+              <div class="flex justify-between items-center border-b border-stone-800 pb-1">
+                <span class="font-black text-[10px] text-emerald-400 flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 👨‍🍳 KITCHEN PRINTER
+                </span>
+                <span class="text-[9px] font-mono text-stone-400">Table #4</span>
+              </div>
+
+              <!-- Sliding Docket -->
+              <div class="docket-print bg-white text-stone-950 p-3 rounded-lg shadow-xl font-mono text-left text-[10px] leading-tight space-y-1">
+                <div class="font-black text-center border-b border-black pb-0.5">*** KITCHEN ORDER #342 ***</div>
+                <div class="flex justify-between font-bold text-xs pt-0.5">
+                  <span>TABLE 4</span> <span>DINE-IN</span>
+                </div>
+                <div class="border-b border-dashed border-stone-400 my-0.5"></div>
+                <div class="font-black text-xs">1x AUSSIE WAGYU BURGER</div>
+                <div class="text-[9px] pl-1 font-bold">▶ Medium Rare + Extra Aioli</div>
+                <div class="font-black text-xs pt-0.5">1x STONE & WOOD PACIFIC ALE</div>
+                <div class="border-b border-black pt-0.5"></div>
+                <div class="text-center font-bold text-[8px]">PRINTED INSTANTLY</div>
+              </div>
+            </div>
+
+            <!-- Narration Text -->
+            <div class="space-y-2 bg-black/80 backdrop-blur-md p-4 rounded-2xl border border-stone-700 text-left">
+              <div class="text-xs text-amber-400 font-bold uppercase tracking-widest">STEP 4: AUTOMATIC KITCHEN FEED</div>
+              <h3 class="text-base sm:text-lg font-black text-white">
+                The kitchen printer prints the docket immediately.
+              </h3>
+              <p class="text-xs text-stone-300 leading-relaxed">
+                Chefs start grilling right away. Zero manual order entry for staff, zero lost dockets, zero delays.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SCENE 6: Fresh Food Served at Table & Happy Customer -->
+        <!-- ========================================================================= -->
+        <div id="scene6" class="scene-panel hidden absolute inset-0 w-full h-full flex flex-col justify-between p-6 bg-cover bg-center animate-in fade-in"
+             style="background-image: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=1200&q=80');">
+          
+          <div class="flex justify-between items-start">
+            <span class="bg-emerald-500 text-stone-950 font-black text-xs px-3 py-1 rounded-full uppercase shadow">
+              ✓ ORDER SERVED AT TABLE #4
+            </span>
+            <span class="bg-black/70 text-amber-400 font-mono text-xs px-3 py-1 rounded-xl border border-amber-500/40">
+              ⭐ 5-Star Experience
+            </span>
+          </div>
+
+          <div class="space-y-2 max-w-lg bg-black/75 backdrop-blur-md p-4 rounded-2xl border border-stone-700 shadow-xl">
+            <div class="text-xs text-amber-400 font-bold uppercase tracking-widest">STEP 5: PERFECT SERVICE</div>
+            <h2 class="text-lg sm:text-2xl font-black text-white leading-tight">
+              Hot food served at Table #4 in record time.
+            </h2>
+            <p class="text-xs text-stone-300 leading-relaxed">
+              Liam takes a delicious bite, downloads his ATO Tax Invoice in PDF, and leaves a glowing 5-star Google review.
+            </p>
+          </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- SCENE 7: Commercial Outro & Call to Action -->
+        <!-- ========================================================================= -->
+        <div id="scene7" class="scene-panel hidden absolute inset-0 w-full h-full flex flex-col items-center justify-center text-center p-6 bg-[#0c0a09] animate-in fade-in space-y-4">
+          <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 flex items-center justify-center text-stone-950 font-black shadow-2xl text-2xl">
+            🚀
+          </div>
+
+          <div class="space-y-1 max-w-md">
+            <h3 class="text-2xl sm:text-3xl font-black text-white">
+              SmartMenu Australia
+            </h3>
+            <p class="text-sm text-stone-300">
+              Faster Tables • Bigger Orders • Happier Patrons
+            </p>
+          </div>
+
+          <div class="bg-amber-950/80 border border-amber-500/70 px-5 py-2.5 rounded-2xl text-amber-300 font-black text-xs sm:text-sm shadow-xl font-mono">
+            🇦🇺 Start Your Free 14-Day Trial for Australian Cafes & Bistros
+          </div>
+
+          <div class="pt-2">
+            <a href="index.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 text-stone-950 font-black px-6 py-3 rounded-2xl text-sm shadow-2xl hover:scale-105 transition-all">
+              <span>📱 Launch Live Demo Menu</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Subtitles & Dynamic Voiceover Banner -->
+      <div class="bg-[#161210] border border-amber-900/40 p-3 rounded-2xl text-center space-y-1 shadow-md min-h-[56px] flex flex-col justify-center">
+        <span class="text-[10px] font-black text-amber-400 uppercase tracking-widest">VOICEOVER / NARRATION</span>
+        <p id="subtitlesText" class="text-xs sm:text-sm text-white font-bold leading-snug">
+          "Meet Liam. It’s peak lunchtime in Melbourne, but he’s not waiting in line."
+        </p>
+      </div>
+
+      <!-- Video Controls Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex items-center gap-2">
+          <button id="btnPlayPause" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-stone-950 font-black px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-lg active:scale-95 transition-all cursor-pointer">
+            <i data-lucide="play" class="w-4 h-4" id="playIcon"></i>
+            <span id="playLabel">Play TV Spot</span>
+          </button>
+          
+          <button id="btnRestart" class="bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 border border-stone-700 active:scale-95 transition-all cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Restart</span>
+          </button>
+        </div>
+
+        <!-- Scene Pills Scrubber -->
+        <div class="flex items-center gap-1 overflow-x-auto py-1 hide-scrollbar">
+          <button data-scene="0" class="scene-tab bg-amber-500 text-stone-950 font-black px-2.5 py-1 rounded-lg text-[10px]">1. Walk In</button>
+          <button data-scene="1" class="scene-tab bg-stone-800 text-stone-400 font-bold px-2.5 py-1 rounded-lg text-[10px]">2. Scan QR</button>
+          <button data-scene="2" class="scene-tab bg-stone-800 text-stone-400 font-bold px-2.5 py-1 rounded-lg text-[10px]">3. Order</button>
+          <button data-scene="3" class="scene-tab bg-stone-800 text-stone-400 font-bold px-2.5 py-1 rounded-lg text-[10px]">4. Pay</button>
+          <button data-scene="4" class="scene-tab bg-stone-800 text-stone-400 font-bold px-2.5 py-1 rounded-lg text-[10px]">5. Kitchen</button>
+          <button data-scene="5" class="scene-tab bg-stone-800 text-stone-400 font-bold px-2.5 py-1 rounded-lg text-[10px]">6. Served</button>
+          <button data-scene="6" class="scene-tab bg-stone-800 text-stone-400 font-bold px-2.5 py-1 rounded-lg text-[10px]">7. Outro</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 3 Core Advantages Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-5xl w-full">
+      <div class="bg-[#14100e] border border-stone-800 p-4 rounded-2xl space-y-1.5 shadow">
+        <span class="text-xl">🏃‍♂️</span>
+        <h4 class="font-black text-white text-xs">Turn Tables 30% Faster</h4>
+        <p class="text-[11px] text-stone-400">Patrons order the second they sit down without waving at busy staff.</p>
+      </div>
+
+      <div class="bg-[#14100e] border border-stone-800 p-4 rounded-2xl space-y-1.5 shadow">
+        <span class="text-xl">🧾</span>
+        <h4 class="font-black text-white text-xs">Instant 80mm Kitchen Dockets</h4>
+        <p class="text-[11px] text-stone-400">Integrates seamlessly with Epson & Star thermal printers already in your venue.</p>
+      </div>
+
+      <div class="bg-[#14100e] border border-stone-800 p-4 rounded-2xl space-y-1.5 shadow">
+        <span class="text-xl">🇦🇺</span>
+        <h4 class="font-black text-white text-xs">ATO Tax Invoices & Surcharges</h4>
+        <p class="text-[11px] text-stone-400">ACCC card fees, 10% GST breakdown and one-click BAS reports for Xero.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full border-t border-stone-800/80 py-4 text-center text-xs text-stone-500">
+    SmartMenu Australia • Smart QR Menu & Kitchen Printing System • Melbourne & Sydney
+  </footer>
+
+  <!-- Interactive Demo Logic & Voiceover Engine -->
+  <script>
+    lucide.createIcons();
+
+    // 7 Narrative TV Commercial Scenes
+    const SCENES = [
+      {
+        id: 1,
+        title: "Scene 1 • Liam Walks into the Cafe",
+        duration: 5.5,
+        subtitles: "Meet Liam. It’s peak lunchtime in Melbourne, but he’s not waiting in line.",
+        voiceText: "Meet Liam. It’s peak lunchtime in Melbourne, but he’s not waiting in line."
+      },
+      {
+        id: 2,
+        title: "Scene 2 • Scans Table #4 QR Standee",
+        duration: 5.5,
+        subtitles: "He takes a seat at Table 4, points his phone at the QR standee... and the live menu opens in a flash. No apps, no sign-ups.",
+        voiceText: "He takes a seat at Table 4, points his phone at the QR standee... and the live menu opens in a flash. No apps, no sign-ups."
+      },
+      {
+        id: 3,
+        title: "Scene 3 • Customises His Wagyu Burger",
+        duration: 6.0,
+        subtitles: "Crisp photos, allergen tags, and effortless extras. He customises his Aussie Wagyu Burger just the way he likes it.",
+        voiceText: "Crisp photos, allergen tags, and effortless extras. He customises his Aussie Wagyu Burger just the way he likes it."
+      },
+      {
+        id: 4,
+        title: "Scene 4 • 1-Tap Payment on Phone",
+        duration: 5.5,
+        subtitles: "With one tap on Apple Pay, his order is paid and confirmed securely right from his seat.",
+        voiceText: "With one tap on Apple Pay, his order is paid and confirmed securely right from his seat."
+      },
+      {
+        id: 5,
+        title: "Scene 5 • Instant Kitchen Thermal Print",
+        duration: 5.5,
+        subtitles: "Instantly, the kitchen thermal printer produces the docket. Zero manual entry, zero mistakes.",
+        voiceText: "Instantly, the kitchen thermal printer produces the docket. Zero manual entry, zero mistakes."
+      },
+      {
+        id: 6,
+        title: "Scene 6 • Fresh Food Served at Table",
+        duration: 5.0,
+        subtitles: "Minutes later, fresh hot food arrives right at his table. Liam is delighted, and leaves a glowing 5-star Google review.",
+        voiceText: "Minutes later, fresh hot food arrives right at his table. Liam is delighted, and leaves a glowing 5-star Google review."
+      },
+      {
+        id: 7,
+        title: "Scene 7 • SmartMenu Australia",
+        duration: 4.5,
+        subtitles: "🚀 SmartMenu Australia. The modern dining experience your venue deserves. Try it free today.",
+        voiceText: "SmartMenu Australia. The modern dining experience your venue deserves. Try it free today."
+      }
+    ];
+
+    let currentSceneIdx = 0;
+    let isPlaying = false;
+    let sceneTimer = null;
+    let timeInterval = null;
+    let secondsElapsed = 0;
+    let voiceEnabled = true;
+
+    // Web Audio Synthesizer
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioClass) audioCtx = new AudioClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    const soundEffects = {
+      tap: () => {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(800, now);
+          osc.frequency.exponentialRampToValueAtTime(400, now + 0.08);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.08);
+        } catch(e) {}
+      },
+      ding: () => {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1046.50, now); // C6
+          gain.gain.setValueAtTime(0.4, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.6);
+        } catch(e) {}
+      },
+      printerBuzz: () => {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(320, now);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.4);
+        } catch(e) {}
+      }
+    };
+
+    // Voiceover Speech Engine (AU / English)
+    function speakText(text) {
+      if (!voiceEnabled || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.05;
+      utterance.pitch = 1.0;
+      
+      const voices = window.speechSynthesis.getVoices();
+      const auVoice = voices.find(v => v.lang === 'en-AU' || v.name.includes('Australia') || v.lang === 'en-GB' || v.lang.startsWith('en'));
+      if (auVoice) utterance.voice = auVoice;
+      
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Scene Navigation
+    function showScene(idx) {
+      currentSceneIdx = idx;
+      const scene = SCENES[idx];
+      if (!scene) return;
+
+      // Update UI panels
+      for (let i = 1; i <= 7; i++) {
+        const p = document.getElementById(`scene${i}`);
+        if (p) {
+          if (i === scene.id) p.classList.remove('hidden');
+          else p.classList.add('hidden');
+        }
+      }
+
+      // Update Header & Subtitles
+      document.getElementById('sceneTitle').textContent = scene.title;
+      document.getElementById('subtitlesText').textContent = scene.subtitles;
+
+      // Update Scrubber Pills
+      document.querySelectorAll('.scene-tab').forEach((tab, i) => {
+        if (i === idx) {
+          tab.className = "scene-tab bg-amber-500 text-stone-950 font-black px-2.5 py-1 rounded-lg text-[10px] shadow";
+        } else {
+          tab.className = "scene-tab bg-stone-800 text-stone-400 font-bold px-2.5 py-1 rounded-lg text-[10px]";
+        }
+      });
+
+      // Trigger Sounds & Effects
+      if (scene.id === 1) soundEffects.tap();
+      if (scene.id === 2) soundEffects.tap();
+      if (scene.id === 3) soundEffects.tap();
+      if (scene.id === 4) soundEffects.ding();
+      if (scene.id === 5) soundEffects.printerBuzz();
+      if (scene.id === 6) {
+        soundEffects.ding();
+        if (typeof confetti === 'function') confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
+      }
+      if (scene.id === 7) {
+        if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 80, origin: { y: 0.5 } });
+      }
+
+      speakText(scene.voiceText);
+    }
+
+    function playNextScene() {
+      if (!isPlaying) return;
+      if (currentSceneIdx >= SCENES.length - 1) {
+        pauseVideo();
+        showScene(6);
+        return;
+      }
+      const nextIdx = currentSceneIdx + 1;
+      showScene(nextIdx);
+      const curScene = SCENES[nextIdx];
+      sceneTimer = setTimeout(playNextScene, curScene.duration * 1000);
+    }
+
+    function playVideo() {
+      isPlaying = true;
+      getAudioContext();
+      document.getElementById('playLabel').textContent = "Pause";
+      document.getElementById('playIcon').setAttribute('data-lucide', 'pause');
+      lucide.createIcons();
+
+      const curScene = SCENES[currentSceneIdx];
+      speakText(curScene.voiceText);
+
+      clearTimeout(sceneTimer);
+      sceneTimer = setTimeout(playNextScene, curScene.duration * 1000);
+
+      clearInterval(timeInterval);
+      timeInterval = setInterval(() => {
+        secondsElapsed++;
+        const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+        const secs = String(secondsElapsed % 60).padStart(2, '0');
+        document.getElementById('timeElapsed').textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function pauseVideo() {
+      isPlaying = false;
+      clearTimeout(sceneTimer);
+      clearInterval(timeInterval);
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      document.getElementById('playLabel').textContent = "Play TV Spot";
+      document.getElementById('playIcon').setAttribute('data-lucide', 'play');
+      lucide.createIcons();
+    }
+
+    function restartVideo() {
+      pauseVideo();
+      secondsElapsed = 0;
+      document.getElementById('timeElapsed').textContent = "00:00";
+      showScene(0);
+      playVideo();
+    }
+
+    // Event Listeners
+    document.getElementById('btnPlayPause').addEventListener('click', () => {
+      if (isPlaying) pauseVideo();
+      else playVideo();
+    });
+
+    document.getElementById('btnRestart').addEventListener('click', restartVideo);
+
+    document.querySelectorAll('.scene-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sceneNum = parseInt(btn.getAttribute('data-scene'), 10);
+        pauseVideo();
+        showScene(sceneNum);
+      });
+    });
+
+    document.getElementById('btnToggleVoice').addEventListener('click', () => {
+      voiceEnabled = !voiceEnabled;
+      const label = document.getElementById('voiceLabel');
+      const icon = document.getElementById('voiceIcon');
+      if (voiceEnabled) {
+        label.textContent = "Voiceover: ON (AU English)";
+        icon.setAttribute('data-lucide', 'volume-2');
+        speakText(SCENES[currentSceneIdx].voiceText);
+      } else {
+        label.textContent = "Voiceover: OFF";
+        icon.setAttribute('data-lucide', 'volume-x');
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      }
+      lucide.createIcons();
+    });
+
+    // Initialize Scene 1
+    showScene(0);
+  </script>
+</body>
+</html>

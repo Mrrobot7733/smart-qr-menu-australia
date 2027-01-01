@@ -1,0 +1,20 @@
+{
+  "name": "smart-qr-menu-australia",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 5174",
+    "build": "node scripts/build_protected.mjs",
+    "deploy:cloudflare": "npm run build && npx wrangler pages deploy dist --project-name smartmenu-australia --branch main",
+    "deploy": "npm run deploy:cloudflare"
+  },
+  "dependencies": {
+    "stripe": "^17.5.0"
+  },
+  "devDependencies": {
+    "bla-agents": "^3.16.0",
+    "esbuild": "^0.28.2",
+    "wrangler": "^3.109.0"
+  }
+}
